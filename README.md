@@ -2,6 +2,24 @@
 
 A full-stack, bilingual (**Arabic RTL / English LTR**), bright-mode-only **Medical Clinic Appointment Booking & Management System** built with Next.js 15, TypeScript, Tailwind CSS v4, PostgreSQL, Prisma ORM, and Vitest.
 
+### Live Demo
+- **Patient Portal:** https://shifaa-clinic-demo.vercel.app
+- **Admin & Reception Portal:** https://shifaa-clinic-demo.vercel.app/admin
+
+---
+
+## Screenshots
+
+### Desktop
+| Patient Home | Doctor Profile & Booking | Admin Portal |
+|---|---|---|
+| ![Home Desktop](docs/screenshots/home-desktop.png) | ![Booking Desktop](docs/screenshots/booking-desktop.png) | ![Admin Desktop](docs/screenshots/admin-desktop.png) |
+
+### Mobile
+| Home (Mobile) | Doctors Directory (Mobile) | Admin Portal (Mobile) |
+|---|---|---|
+| ![Home Mobile](docs/screenshots/home-mobile.png) | ![Doctors Mobile](docs/screenshots/doctors-mobile.png) | ![Admin Mobile](docs/screenshots/admin-mobile.png) |
+
 ---
 
 ## Tech Stack
