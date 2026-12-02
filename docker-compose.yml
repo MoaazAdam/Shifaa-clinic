@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shifaa-clinic-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: shifaa_clinic
+    ports:
+      - "5432:5432"
+    volumes:
+      - shifaa_pgdata:/var/lib/postgresql/data
+
+volumes:
+  shifaa_pgdata:

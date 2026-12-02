@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum VisitType {
+  NEW_VISIT
+  FOLLOW_UP
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum BookingSource {
+  ONLINE
+  WALK_IN
+  PHONE
+}
+
+enum AdminRole {
+  ADMIN
+  RECEPTIONIST
+}
+
+model Specialty {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameAr        String
+  nameEn        String
+  descriptionAr String
+  descriptionEn String
+  icon          String   @default("Stethoscope")
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  doctors Doctor[]
+}
+
+model Doctor {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  specialtyId      String
+  nameAr           String
+  nameEn           String
+  titleAr          String
+  titleEn          String
+  qualificationsAr String
+  qualificationsEn String
+  bioAr            String
+  bioEn            String
+  languages        String[]
+  yearsExperience  Int
+  newVisitFee      Int
+  followUpFee      Int
+  avatarUrl        String   @default("/avatars/dr-1.svg")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  specialty    Specialty           @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  schedules    DoctorSchedule[]
+  blockedDates DoctorBlockedDate[]
+  appointments Appointment[]
+
+  @@index([specialtyId])
+  @@index([isActive])
+}
+
+model DoctorSchedule {
+  id              String  @id @default(cuid())
+  doctorId        String
+  dayOfWeek       Int // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  startTime       String // "HH:mm" e.g. "10:00"
+  endTime         String // "HH:mm" e.g. "16:00"
+  slotDurationMin Int     @default(30)
+  isWorkingDay    Boolean @default(true)
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, dayOfWeek])
+  @@index([doctorId])
+}
+
+model DoctorBlockedDate {
+  id        String   @id @default(cuid())
+  doctorId  String
+  date      String // "YYYY-MM-DD"
+  reasonAr  String   @default("إجازة طبيب")
+  reasonEn  String   @default("Doctor Day Off")
+  createdAt DateTime @default(now())
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, date])
+  @@index([doctorId, date])
+}
+
+model PatientUser {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  avatarUrl    String?
+  googleSub    String?       @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  bookingCode     String            @unique
+  doctorId        String
+  patientUserId   String?
+  patientName     String
+  patientPhone    String
+  patientAge      Int?
+  patientGender   Gender?
+  visitType       VisitType         @default(NEW_VISIT)
+  appointmentDate String // "YYYY-MM-DD"
+  startTime       String // "HH:mm"
+  endTime         String // "HH:mm"
+  feeAmount       Int
+  notes           String?
+  status          AppointmentStatus @default(PENDING)
+  source          BookingSource     @default(ONLINE)
+  // Enforces strict unique active slot lock across (doctorId, appointmentDate, startTime)
+  // Set to null automatically when status becomes CANCELLED or NO_SHOW so freed slots can be re-booked.
+  activeSlotKey   String?           @unique
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  doctor      Doctor       @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  patientUser PatientUser? @relation(fields: [patientUserId], references: [id], onDelete: SetNull)
+
+  @@index([doctorId, appointmentDate])
+  @@index([appointmentDate, status])
+  @@index([patientPhone])
+  @@index([patientUserId, createdAt])
+}
+
+model ClinicService {
+  id            String   @id @default(cuid())
+  nameAr        String
+  nameEn        String
+  descriptionAr String
+  descriptionEn String
+  icon          String   @default("HeartPulse")
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  nameAr       String
+  nameEn       String
+  role         AdminRole @default(ADMIN)
+  passwordHash String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
