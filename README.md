@@ -36,11 +36,11 @@ A full-stack, bilingual (**Arabic RTL / English LTR**), bright-mode-only **Medic
 ## Key Features
 
 ### Patient Portal (`/`, `/doctors`, `/doctors/[slug]`, `/appointments`)
-- **Zero-Friction Guest Booking:** Browse specialists, inspect fees (**New Visit** vs **Follow-up**), and book without creating an account.
+- **Google-Authenticated Booking:** Browse specialists, inspect fees (**New Visit** vs **Follow-up**), and sign in with Google to book and save appointments directly to your account.
 - **Instant Bilingual Switching (`AR / EN`):** Native RTL (`Cairo` / `IBM Plex Sans Arabic`) and LTR (`Plus Jakarta Sans` / `Inter`) persisted via cookies across Server & Client components.
 - **Smart Real-Time Time-Slot Engine:** Calendar highlights only the doctor's active working days, excludes blocked dates/days-off, filters past slots on the current day, and enforces database-level double-booking prevention via a transactional `activeSlotKey` unique lock (freed automatically upon cancellation).
-- **Self-Service Lookup (`/appointments`):** Patients can inspect, **Reschedule**, or **Cancel** upcoming appointments using their **Booking Reference Code** (`SHF-2026-XXXX`) + **Mobile Number**.
-- **Clinic Contact & Location:** Hotline click-to-call, WhatsApp direct link, email, Dokki clinic address, working hours, and Google Maps link driven by `.env`.
+- **Account-Linked Appointments (`/appointments`):** Patients sign in with Google to view appointment details, **Reschedule**, or **Cancel** upcoming visits directly—no reference code lookup needed.
+- **Clinic Contact & Location:** Clinic hotline (`19xxx`), WhatsApp link, email, Dokki clinic address, working hours, and Google Maps link driven by `.env`.
 
 ### Clinic Admin & Reception Dashboard (`/admin`)
 - **2FA Email OTP Authentication (`/admin/login`):** Password checked via `bcryptjs` + 6-digit cryptographically random HMAC-signed OTP (5-minute TTL).
@@ -86,14 +86,6 @@ Open [http://localhost:3000](http://localhost:3000).
 - **Admin:** `admin@shifaa-clinic.demo` / `ShifaaAdmin@2026`
 - **Receptionist:** `reception@shifaa-clinic.demo` / `ShifaaReception@2026`
 *(With `DEMO_MODE="true"`, the 6-digit 2FA OTP appears directly on the verification screen.)*
-
-### Sample Patient Booking Codes (for `/appointments`)
-| Booking Code | Patient Mobile | Doctor |
-|---|---|---|
-| `SHF-2026-1001` | `01001234567` | Dr. Tariq Al-Mansour (Internal Medicine) |
-| `SHF-2026-1002` | `01112345678` | Dr. Tariq Al-Mansour (Internal Medicine) |
-| `SHF-2026-1003` | `01223456789` | Dr. Salma Hassan (Pediatrics) |
-| `SHF-2026-1004` | `01098765432` | Dr. Nadia Farouk (Dermatology) |
 
 ---
 
