@@ -4,7 +4,6 @@ import "./globals.css";
 import { getServerI18n } from "@/lib/i18n/server";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { PatientAuthProvider } from "@/components/PatientAuthProvider";
-import { DemoDisclaimerBanner } from "@/components/DemoDisclaimerBanner";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -56,7 +55,6 @@ export default async function RootLayout({
       >
         <LanguageProvider initialLang={lang}>
           <PatientAuthProvider>
-            <DemoDisclaimerBanner />
             {children}
           </PatientAuthProvider>
         </LanguageProvider>
